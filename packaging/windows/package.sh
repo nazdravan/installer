@@ -88,6 +88,8 @@ rm -rf "$STICK" "$ZIP"
 mkdir -p "$STICK/soft-gl"
 cp "target/$TARGET/release/instalator.exe" "$STICK/Instalator.exe"
 cp "$CACHE"/mesa/x86/*.dll "$STICK/soft-gl/"
+# Copia care rulează cu Mesa: opengl32.dll se caută întâi lângă executabil (vezi src/software_gl.rs).
+cp "$STICK/Instalator.exe" "$STICK/soft-gl/Instalator.exe"
 cp -R stick/Windows "$STICK/Windows"
 find "$STICK" -name .DS_Store -delete
 # Notepad-ul vechi recunoaște UTF-8 doar cu BOM și vrea CRLF.

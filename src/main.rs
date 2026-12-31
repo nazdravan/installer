@@ -10,21 +10,31 @@ mod manifest;
 mod select;
 #[cfg(windows)]
 mod software_gl;
+#[cfg(windows)]
+mod startup;
 mod system;
 mod version;
 
 use std::path::{Path, PathBuf};
 
 fn main() -> eframe::Result {
-    #[cfg(windows)]
-    let software = software_gl::enable_if_requested();
-
     let exe_dir = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(PathBuf::from))
         .unwrap_or_else(|| PathBuf::from("."));
+    #[cfg(windows)]
+    let (software, software_requested, exe_dir) =
+        (software_gl::active(&exe_dir), software_gl::requested(&exe_dir), software_gl::stick_dir(&exe_dir));
     let arg = std::env::args_os().skip(1).find(|a| !a.to_string_lossy().starts_with("--")).map(PathBuf::from);
     let (root, journal_dir) = paths(&exe_dir, arg);
+
+    #[cfg(windows)]
+    {
+        startup::install_panic_hook((!software).then(|| (exe_dir.clone(), root.clone())));
+        if software_requested && !software && software_gl::relaunch(&exe_dir, &root) {
+            return Ok(());
+        }
+    }
 
     let sys = system::detect();
     #[cfg(windows)]
@@ -48,25 +58,35 @@ fn main() -> eframe::Result {
             }),
         ..Default::default()
     };
+    #[cfg(windows)]
+    startup::preparing_gl(true);
     let result = eframe::run_native(
         "Instalator",
         options,
-        Box::new(|_cc| Ok(Box::new(app::InstallerApp::new(sys, journal_dir, rows)))),
+        Box::new(|_cc| {
+            #[cfg(windows)]
+            startup::preparing_gl(false);
+            Ok(Box::new(app::InstallerApp::new(sys, journal_dir, rows)))
+        }),
     );
 
     if let Err(e) = &result {
         // Fără placă video compatibilă: încearcă din nou cu OpenGL software (Mesa).
         #[cfg(windows)]
-        if !software && software_gl::relaunch() {
+        if !software && software_gl::relaunch(&exe_dir, &root) {
             return Ok(());
         }
+        let text = format!(
+            "Instalatorul nu poate porni. De obicei placa video nu suportă OpenGL 2.0.\n\
+             Verificați că dosarul „soft-gl” de lângă program este complet.\n\n{e}"
+        );
+        #[cfg(windows)]
+        startup::show_error(text);
+        #[cfg(not(windows))]
         rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
             .set_title("Instalator")
-            .set_description(format!(
-                "Instalatorul nu poate porni: placa video nu suportă OpenGL 2.0.\n\
-                 Puneți dosarul „soft-gl” lângă program.\n\n{e}"
-            ))
+            .set_description(text)
             .show();
     }
     result

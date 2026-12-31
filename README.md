@@ -20,7 +20,7 @@ Arhivele gata de pus pe stick sunt pe pagina [Releases](../../releases):
 ```
 Instalator.exe
 CITESTE.txt
-soft-gl\                 OpenGL software pentru calculatoarele fără driver video
+soft-gl\                 OpenGL software și o copie a programului, pentru calculatoarele fără driver video
 jurnal\                  creat de instalator
 Windows\
   Furnica\

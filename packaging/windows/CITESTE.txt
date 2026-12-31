@@ -6,7 +6,8 @@ rând, fără alte ferestre; la sfârșit apare un rezumat.
 
   Instalator.exe   programul
   Windows\         câte o mapă pentru fiecare program, cu program.toml
-  soft-gl\         OpenGL software, folosit automat dacă placa video nu are driver
+  soft-gl\         OpenGL software, folosit automat dacă placa video nu are driver;
+                   conține o copie a programului: la înlocuire, copiați-l și aici
   jurnal\          creat la prima instalare: ce s-a întâmplat pe fiecare calculator
 
 Pentru a adăuga un program: creați o mapă nouă în Windows\, puneți acolo
